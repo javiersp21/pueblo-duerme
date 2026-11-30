@@ -13,14 +13,14 @@ import comun.Mensaje;
 import comun.Protocolo;
 
 public class ClienteConexion implements Runnable {
-	private ClienteUI interfaz;
+	private Listener interfaz;
 	private Socket socket;
 	private BufferedReader in;
 	private PrintWriter out;
 	private String ip;
-	private boolean conectado;
+	public boolean conectado;
 	
-	public ClienteConexion(ClienteUI c,String ip) {
+	public ClienteConexion(Listener c,String ip) {
 		interfaz=c;
 		this.ip=ip;
 		conectado=false;
@@ -55,7 +55,7 @@ public class ClienteConexion implements Runnable {
 			while ((entrada=in.readLine())!=null) {
 				Mensaje m=Mensaje.parsear(entrada);
 				if(m!=null) {
-					interfaz.gestionar(Mensaje.parsear(entrada));
+					interfaz.gestionar(m);
 				}
 				
 			}

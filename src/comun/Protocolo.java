@@ -1,6 +1,10 @@
 package comun;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Pattern;
+
+import cliente.Listener;
 
 /**
  * Constantes del protocolo "El pueblo duerme". Cliente y servidor deben usar
@@ -31,6 +35,9 @@ public final class Protocolo {
     public static final String MATAR = "MATAR";     // MATAR|nick   (lobos, fase NOCHE)
     public static final String VER = "VER";         // VER|nick     (vidente, fase NOCHE)
     public static final String SALIR = "SALIR";     // SALIR
+    public static final String REVIVIR="REVIVIR";	//REVIVIR|nick
+    
+    
 
     // ---- Servidor -> Cliente ----
     public static final String BIENVENIDA = "BIENVENIDA"; // BIENVENIDA|nick|esAnfitrion(0/1)
@@ -38,19 +45,32 @@ public final class Protocolo {
     public static final String ENTRO = "ENTRO";           // ENTRO|nick
     public static final String SALIO = "SALIO";           // SALIO|nick
     public static final String ROL = "ROL";               // ROL|rol|companero1|...
-    public static final String FASE = "FASE";             // FASE|fase|segundos
+    public static final String FASE = "FASE";             // FASE|fase
     public static final String VIVOS = "VIVOS";           // VIVOS|nick1|nick2|...
     // CHAT|canal|autor|texto (el servidor reenvia con este formato)
-    public static final String MUERTO = "MUERTO";         // MUERTO|nick|rol|causa
+    public static final String MUERTO = "MUERTO";         // MUERTO|nick|causa|lobo(opcional)
     public static final String VISION = "VISION";         // VISION|nick|rol
     public static final String INFO = "INFO";             // INFO|texto
     public static final String ERROR = "ERROR";           // ERROR|codigo|texto
     public static final String FIN = "FIN";               // FIN|ganador|nick=ROL|nick=ROL...
+    public static final String REVIVIO="REVIVIO";		  // REVIVIO|nick
+    public static final String BRUJA_REVIVIDO="BRUJA_REV"; //BRUJA_REV
+    public static final String BRUJA_MATADO="BRUJA_MAT"; //BRUJA_MAT
 
     // ---- Valores ----
     public static final String ROL_LOBO = "LOBO";
     public static final String ROL_ALDEANO = "ALDEANO";
     public static final String ROL_VIDENTE = "VIDENTE";
+    public static final String ROL_BRUJA="BRUJA";
+    
+    
+    public static final List<String> ROLESREQ_MATAR=List.of(ROL_LOBO,ROL_BRUJA);
+    public static final List<String> ROLESREQ_REVIVIR=List.of(ROL_BRUJA);
+    public static final List<String> ROLESREQ_VER=List.of(ROL_VIDENTE);
+
+
+    
+    public static final String COMENZAR="COMENZAR";
 
     public static final String FASE_NOCHE = "NOCHE";
     public static final String FASE_DEBATE = "DEBATE";
@@ -61,6 +81,7 @@ public final class Protocolo {
 
     public static final String CAUSA_NOCHE = "NOCHE";
     public static final String CAUSA_VOTO = "VOTO";
+    public static final String CAUSA_DESCONEXION="DESCONECTADO";
 
     public static final String GANA_PUEBLO = "PUEBLO";
     public static final String GANAN_LOBOS = "LOBOS";

@@ -16,8 +16,21 @@ public class Mensaje {
 
     private String comando;
     private List<String> args;
+    
+    public Mensaje(String comando) {
+    	this.comando=comando;
+    	args=new ArrayList<>();
+    }
+    
+    public Mensaje(String comando,String arg) {
+    	List<String> args=new ArrayList<>();
+    	args.add(arg);
+    	this.comando=comando;
+    	this.args=args;
+    }
+    
 
-    public Mensaje(String comando, List<String> args) {
+	public Mensaje(String comando, List<String> args) {
         this.comando = comando.trim().toUpperCase();
         this.args = args;
     }
@@ -72,9 +85,10 @@ public class Mensaje {
             return null;
         }
         List<String> resto = new ArrayList<>();
-        for(String p : partes) {
-        	resto.add(p);
+        for(int i=1;i<partes.length;i++) {
+        	resto.add(partes[i]);
         }
+        
         return new Mensaje(partes[0], resto);
     }
 
