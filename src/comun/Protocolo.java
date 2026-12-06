@@ -27,6 +27,11 @@ public final class Protocolo {
     public static final int MAX_JUGADORES = 10;
     public static final int MAX_LONGITUD_CHAT = 200;
     private static final Pattern NICK = Pattern.compile("[A-Za-z0-9_]{1,16}");
+    public static final String ANFITRION = "ANFITRION"; // ANFITRION|nick
+    public static final String SALAS = "SALAS";
+    public static final String CONFIG = "CONFIG";
+    public static final String ESTADO_ESPERANDO = "ESPERANDO";
+    public static final String ESTADO_EN_CURSO = "EN_CURSO";
 
     // ---- Cliente -> Servidor ----
     public static final String CREARSALA="CREARSALA";
@@ -102,6 +107,8 @@ public final class Protocolo {
     public static final String ERR_JUGADOR_NO_VALIDO = "JUGADOR_NO_VALIDO";
     public static final String ERR_COMANDO_DESCONOCIDO = "COMANDO_DESCONOCIDO";
     public static final String ERR_NO_UNIDO = "NO_UNIDO";
+    public static final String ERR_SALA_NO_EXISTE = "SALA_NO_EXISTE";
+    public static final String ERR_CONFIG_INVALIDA = "CONFIG_INVALIDA";
 
     /** Un nick valido: 1 a 16 caracteres entre letras (sin tildes), numeros y '_'. */
     public static boolean nickValido(String nick) {
