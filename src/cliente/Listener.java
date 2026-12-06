@@ -13,9 +13,10 @@ import comun.Protocolo;
 
 public class Listener {
 
-	private final ClienteUI ui;
+	private final IClienteUI ui;
 	private ClienteConexion conexion;
-
+	private volatile String idRecibido=null;
+	private volatile String idSala=null;
 	private volatile String nick = "";
 	private volatile boolean anfitrion=false;
 	private volatile String fase = "";
@@ -26,6 +27,9 @@ public class Listener {
 	private volatile boolean vivo = true;
 	private volatile boolean brujaMatado=false;
 	private volatile boolean brujaRevivido=false;
+	private volatile boolean loboMatado=false;
+	private volatile boolean votado=false;
+	private volatile boolean videnteVisto=false;
 	private volatile List<String> compañeros=new ArrayList<>();
 	private volatile List<String> sala=new ArrayList<>();
 	private volatile List<String> jugadoresVivos = new ArrayList<>();
@@ -35,16 +39,31 @@ public class Listener {
 		new Listener(new ClienteConsola()).ejecutar();
 	}
 
-	public Listener(ClienteUI ui) {
+	public Listener(IClienteUI ui) {
 		this.ui = ui;
 	}
 
 
 	public void ejecutar() {
 		try {
-			if (!conectar() || !unirse()) {
+			if (!conectar()) {
 				return;
 			}
+			if(ui.crearSala()) {
+				if(!crearSala()||!unirse()) {
+					return;
+				}
+				
+			}else {
+				while (!unido) {
+					idRecibido=ui.pedirIdSala();
+					if(!unirse()) {
+						return;
+					}
+					
+				}
+			}
+			
 			Accion accion;
 			while (!terminado && (accion = ui.leerAccion()) != null) {
 				String error = procesar(accion);
@@ -57,6 +76,36 @@ public class Listener {
 		}
 	}
 
+	public boolean crearSala() {
+		String nombre=ui.pedirNombreSala();
+		int maxJ=ui.pedirNumeroMaximo(5);
+		int lob=ui.pedirNumeroLobos((int) (0.2*maxJ));//provisional
+		int bru=ui.pedirNumeroBrujas((int) (0.2*maxJ));
+		int vid=ui.pedirNumeroVidentes((int) (0.2*maxJ));
+		List<String> args=new ArrayList<>();
+		args.add(nombre);
+		args.add(""+maxJ);
+		args.add(""+lob);
+		args.add(""+bru);
+		args.add(""+vid);
+		if(idSala==null) {
+			conexion.enviar(new Mensaje(Protocolo.CREARSALA,args));
+			while(idRecibido==null) {
+				try {
+					Thread.sleep(50);  
+				} catch (InterruptedException e) {
+					return false;
+				}
+			}
+			return true;
+		}else {
+			conexion.enviar(new Mensaje(Protocolo.EDITARSALA,args));
+			return true;
+		}
+		
+		
+	}
+	
 	public void cerrar() {
 		terminado = true;
 		if (conexion != null) {
@@ -90,6 +139,7 @@ public class Listener {
 	private boolean unirse() {
 		while (!terminado) {
 			if (unido) {
+				this.idSala=idRecibido;
 				return true;
 			}
 			if (!esperandoUnion) {
@@ -101,7 +151,10 @@ public class Listener {
 					ui.mostrarAviso("Nick no válido (1-16 caracteres: letras sin tilde, números y _).");
 				} else {
 					esperandoUnion = true;
-					conexion.enviar(new Mensaje(Protocolo.UNIRSE, nick));
+					List<String> args=new ArrayList<>();
+					args.add(idRecibido);
+					args.add(nick);
+					conexion.enviar(new Mensaje(Protocolo.UNIRSE, args));
 				}
 			} else {
 				try {
@@ -158,8 +211,20 @@ public class Listener {
 		if (!comando.equals(Protocolo.REVIVIR) && !jugadoresVivos.contains(objetivo)) return objetivo + " no está entre los vivos.";
 		if(comando.equals(Protocolo.MATAR)&&compañeros.contains(objetivo)) return objetivo+" es tu compañero.";
 		if(comando.equals(Protocolo.MATAR) && rol.equals(Protocolo.ROL_BRUJA) && brujaMatado)return "No puedes matar otra vez en esta partida.";
+		if(comando.equals(Protocolo.MATAR) && rol.equals(Protocolo.ROL_LOBO) && loboMatado)return "No puedes matar otra vez en esta noche.";
+		if(comando.equals(Protocolo.VER) && rol.equals(Protocolo.ROL_VIDENTE) && videnteVisto)return "No puedes ver otra vez en esta noche.";
+		if(comando.equals(Protocolo.VOTAR) && votado)return "No puedes votar otra vez en este día.";
 		if(comando.equals(Protocolo.REVIVIR) && rol.equals(Protocolo.ROL_BRUJA) && brujaRevivido)return "No puedes revivir otra vez en esta partida.";
-
+		
+		if(comando.equals(Protocolo.MATAR) && rol.equals(Protocolo.ROL_LOBO)) {
+			loboMatado=true;
+		}
+		if(comando.equals(Protocolo.VOTAR)) {
+			votado=true;
+		}
+		if(comando.equals(Protocolo.VER)) {
+			videnteVisto=true;
+		}
 		conexion.enviar(new Mensaje(comando, objetivo));
 		return null;
 	}
@@ -177,6 +242,9 @@ public class Listener {
 			sala=m.getArgs();
 			ui.mostrarSala(sala);
 			break;
+		case Protocolo.SALACREADA:
+			idRecibido=m.getArg(0);
+			break;
 		case Protocolo.SALIO:
 			sala.remove(m.getArg(0));
 			ui.jugadorSalio(m.getArg(0));
@@ -193,7 +261,17 @@ public class Listener {
 			break;
 		case Protocolo.FASE:
 			fase=m.getArg(0);
+			if(fase.equals(Protocolo.FASE_VOTACION)) {
+				votado=false;
+			}
+			if(rol.equals(Protocolo.ROL_LOBO) && fase.equals(Protocolo.FASE_NOCHE)) {
+				loboMatado=false;
+			}
+			if(rol.equals(Protocolo.ROL_VIDENTE) && fase.equals(Protocolo.FASE_NOCHE)) {
+				videnteVisto=false;
+			}
 			ui.cambioFase(fase);
+			
 			break;
 		case Protocolo.VIVOS:
 			jugadoresVivos=m.getArgs();

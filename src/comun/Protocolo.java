@@ -1,5 +1,6 @@
 package comun;
 
+import java.security.PublicKey;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -28,7 +29,9 @@ public final class Protocolo {
     private static final Pattern NICK = Pattern.compile("[A-Za-z0-9_]{1,16}");
 
     // ---- Cliente -> Servidor ----
-    public static final String UNIRSE = "UNIRSE";   // UNIRSE|nick
+    public static final String CREARSALA="CREARSALA";
+    public static final String EDITARSALA="EDITARSALA";
+    public static final String UNIRSE = "UNIRSE";   // UNIRSE|sala|nick
     public static final String EMPEZAR = "EMPEZAR"; // EMPEZAR  (solo anfitrion)
     public static final String CHAT = "CHAT";       // CHAT|texto
     public static final String VOTAR = "VOTAR";     // VOTAR|nick   (fase VOTACION)
@@ -41,6 +44,7 @@ public final class Protocolo {
 
     // ---- Servidor -> Cliente ----
     public static final String BIENVENIDA = "BIENVENIDA"; // BIENVENIDA|nick|esAnfitrion(0/1)
+    public static final String SALACREADA= "SALACREADA";
     public static final String SALA = "SALA";             // SALA|nick1|nick2|...
     public static final String ENTRO = "ENTRO";           // ENTRO|nick
     public static final String SALIO = "SALIO";           // SALIO|nick

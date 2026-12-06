@@ -6,7 +6,7 @@ import java.util.Scanner;
 
 import comun.Protocolo;
 
-public class ClienteConsola implements ClienteUI {
+public class ClienteConsola implements IClienteUI {
 	private final Scanner scanner = new Scanner(System.in);
 
 	// ---------- Entrada ----------
@@ -89,5 +89,107 @@ public class ClienteConsola implements ClienteUI {
 	public void desconectado(String motivo) {
 		System.out.println("*** " + motivo);
 		System.exit(0);      // el hilo principal puede estar bloqueado en el teclado
+	}
+
+	@Override
+	public boolean crearSala() {
+		String entrada;
+		do {
+			System.out.println("¿Quieres creear una sala nueva?(Y/N)");
+			entrada=scanner.nextLine();
+		}while(!entrada.toLowerCase().equals("y")&&!entrada.toLowerCase().equals("n")) ;
+		return entrada.toLowerCase().equals("y");
+		
+	}
+
+	@Override
+	public void mostrarSalas(List<String> salas) {
+		System.out.println("SALAS DISPONIBLES:");
+		for(String sala:salas) {
+			System.out.println(sala);
+		}
+		System.out.println();
+		
+	}
+
+	@Override
+	public String pedirIdSala() {
+		System.out.println("Introduce un id de la lista:");
+		return scanner.nextLine();
+	}
+
+	@Override
+	public int pedirNumeroMaximo(int min) {
+		System.out.println("¿Número máximo de jugadores?");
+		boolean b=false;
+		int n=-1;
+		while(!b) {
+			try {
+				n=Integer.parseInt(scanner.nextLine());
+				if(n>=min) {
+					b=true;
+				}
+			} catch (Exception e) {
+			}
+		}
+		return n;
+		
+	}
+
+	@Override
+	public int pedirNumeroLobos(int max) {
+		System.out.println("¿Número de lobos?");
+		boolean b=false;
+		int n=-1;
+		while(!b) {
+			try {
+				n=Integer.parseInt(scanner.nextLine());
+				if(n>=1&&n<=max) {
+					b=true;
+				}
+			} catch (Exception e) {
+			}
+		}
+		return n;
+	}
+
+	@Override
+	public int pedirNumeroBrujas(int max) {
+		System.out.println("¿Número de brujas?");
+		boolean b=false;
+		int n=-1;
+		while(!b) {
+			try {
+				n=Integer.parseInt(scanner.nextLine());
+				if(n>=0&&n<=max) {
+					b=true;
+				}
+			} catch (Exception e) {
+			}
+		}
+		return n;
+	}
+
+	@Override
+	public int pedirNumeroVidentes(int max) {
+		System.out.println("¿Número de videntes?");
+		boolean b=false;
+		int n=-1;
+		while(!b) {
+			try {
+				n=Integer.parseInt(scanner.nextLine());
+				if(n>=0&&n<=max) {
+					b=true;
+				}
+			} catch (Exception e) {
+			}
+		}
+		return n;
+	}
+
+	@Override
+	public String pedirNombreSala() {
+		System.out.println("¿Nombre de la sala?");
+		return scanner.nextLine();
 	}
 }

@@ -8,10 +8,18 @@ import java.util.List;
  * Los metodos mostrar... / jugador... / cambioFase / finPartida / desconectado
  * se invocan desde el hilo lector de la conexion.
  */
-public interface ClienteUI {
+public interface IClienteUI {
 
 	// ---- Entrada: bloquean hasta que el usuario responde; null = el usuario cerro la entrada ----
 	String pedirServidor();
+	boolean crearSala();
+	void mostrarSalas(List<String> salas);
+	String pedirIdSala();
+	String pedirNombreSala();
+	int pedirNumeroMaximo(int min);
+	int pedirNumeroLobos(int max);
+	int pedirNumeroBrujas(int max);
+	int pedirNumeroVidentes(int max);
 	String pedirNick();
 	/** Devuelve la siguiente accion del usuario. Lo que solo afecta a la interfaz (ayuda, comandos erroneos) lo resuelve ella misma. */
 	Accion leerAccion();
