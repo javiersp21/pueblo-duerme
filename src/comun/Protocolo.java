@@ -1,11 +1,7 @@
 package comun;
 
-import java.security.PublicKey;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
-
-import cliente.Listener;
 
 /**
  * Constantes del protocolo "El pueblo duerme". Cliente y servidor deben usar
@@ -27,6 +23,11 @@ public final class Protocolo {
     public static final int MAX_JUGADORES = 10;
     public static final int MAX_LONGITUD_CHAT = 200;
     private static final Pattern NICK = Pattern.compile("[A-Za-z0-9_]{1,16}");
+    public static final String ANFITRION = "ANFITRION"; // ANFITRION|nick
+    public static final String SALAS = "SALAS";
+    public static final String CONFIG = "CONFIG";
+    public static final String ESTADO_ESPERANDO = "ESPERANDO";
+    public static final String ESTADO_EN_CURSO = "EN_CURSO";
 
     // ---- Cliente -> Servidor ----
     public static final String CREARSALA="CREARSALA";
@@ -35,6 +36,7 @@ public final class Protocolo {
     public static final String EMPEZAR = "EMPEZAR"; // EMPEZAR  (solo anfitrion)
     public static final String CHAT = "CHAT";       // CHAT|texto
     public static final String VOTAR = "VOTAR";     // VOTAR|nick   (fase VOTACION)
+    public static final String PASAR = "PASAR";     // PASAR        (fase VOTACION)
     public static final String MATAR = "MATAR";     // MATAR|nick   (lobos, fase NOCHE)
     public static final String VER = "VER";         // VER|nick     (vidente, fase NOCHE)
     public static final String SALIR = "SALIR";     // SALIR
@@ -51,14 +53,16 @@ public final class Protocolo {
     public static final String ROL = "ROL";               // ROL|rol|companero1|...
     public static final String FASE = "FASE";             // FASE|fase
     public static final String VIVOS = "VIVOS";           // VIVOS|nick1|nick2|...
+    public static final String VOTO = "VOTO";             // VOTO|votante|elegido
     // CHAT|canal|autor|texto (el servidor reenvia con este formato)
     public static final String MUERTO = "MUERTO";         // MUERTO|nick|causa|lobo(opcional)
+    public static final String SIN_MUERTE = "SIN_MUERTE"; // SIN_MUERTE|causa
     public static final String VISION = "VISION";         // VISION|nick|rol
     public static final String INFO = "INFO";             // INFO|texto
     public static final String ERROR = "ERROR";           // ERROR|codigo|texto
     public static final String FIN = "FIN";               // FIN|ganador|nick=ROL|nick=ROL...
     public static final String REVIVIO="REVIVIO";		  // REVIVIO|nick
-    public static final String BRUJA_REVIVIDO="BRUJA_REV"; //BRUJA_REV
+    public static final String BRUJA_SALVADO="BRUJA_REV"; //BRUJA_REV
     public static final String BRUJA_MATADO="BRUJA_MAT"; //BRUJA_MAT
 
     // ---- Valores ----
@@ -89,6 +93,7 @@ public final class Protocolo {
 
     public static final String GANA_PUEBLO = "PUEBLO";
     public static final String GANAN_LOBOS = "LOBOS";
+    public static final String CANAL_MUERTOS = "MUERTOS";
 
     // ---- Codigos de error (ERROR|codigo|texto) ----
     public static final String ERR_NICK_INVALIDO = "NICK_INVALIDO";
@@ -102,6 +107,8 @@ public final class Protocolo {
     public static final String ERR_JUGADOR_NO_VALIDO = "JUGADOR_NO_VALIDO";
     public static final String ERR_COMANDO_DESCONOCIDO = "COMANDO_DESCONOCIDO";
     public static final String ERR_NO_UNIDO = "NO_UNIDO";
+    public static final String ERR_SALA_NO_EXISTE = "SALA_NO_EXISTE";
+    public static final String ERR_CONFIG_INVALIDA = "CONFIG_INVALIDA";
 
     /** Un nick valido: 1 a 16 caracteres entre letras (sin tildes), numeros y '_'. */
     public static boolean nickValido(String nick) {
