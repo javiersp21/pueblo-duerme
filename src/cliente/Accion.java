@@ -1,7 +1,7 @@
 package cliente;
 
 public class Accion {
-	public enum Tipo { EMPEZAR, CHAT, VOTAR, MATAR, VER, SALIR, REVIVIR }
+	public enum Tipo { EMPEZAR, EDITAR, CHAT, VOTAR, MATAR, VER, SALIR, SALVAR, PASAR }
 
 	private final Tipo tipo;
 	private final String argumento;

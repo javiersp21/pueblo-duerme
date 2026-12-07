@@ -1,7 +1,6 @@
 package comun;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -18,15 +17,14 @@ public class Mensaje {
     private List<String> args;
     
     public Mensaje(String comando) {
-    	this.comando=comando;
-    	args=new ArrayList<>();
+    	this(comando, new ArrayList<>());
     }
     
-    public Mensaje(String comando,String arg) {
-    	List<String> args=new ArrayList<>();
-    	args.add(arg);
-    	this.comando=comando;
-    	this.args=args;
+    public Mensaje(String comando, String arg) {
+    	List<String> args = new ArrayList<>();
+    	args.add(arg == null ? "" : arg);
+    	this.comando = comando.trim().toUpperCase();
+    	this.args = args;
     }
     
 

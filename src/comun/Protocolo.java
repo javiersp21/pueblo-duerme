@@ -30,55 +30,47 @@ public final class Protocolo {
     public static final String ESTADO_EN_CURSO = "EN_CURSO";
 
     // ---- Cliente -> Servidor ----
-    public static final String CREARSALA="CREARSALA";
-    public static final String EDITARSALA="EDITARSALA";
+    public static final String CREARSALA = "CREARSALA";
+    public static final String EDITARSALA = "EDITARSALA";
     public static final String UNIRSE = "UNIRSE";   // UNIRSE|sala|nick
     public static final String EMPEZAR = "EMPEZAR"; // EMPEZAR  (solo anfitrion)
     public static final String CHAT = "CHAT";       // CHAT|texto
     public static final String VOTAR = "VOTAR";     // VOTAR|nick   (fase VOTACION)
     public static final String PASAR = "PASAR";     // PASAR        (fase VOTACION)
-    public static final String MATAR = "MATAR";     // MATAR|nick   (lobos, fase NOCHE)
+    public static final String MATAR = "MATAR";     // MATAR|nick   (lobos/bruja, fase NOCHE)
     public static final String VER = "VER";         // VER|nick     (vidente, fase NOCHE)
     public static final String SALIR = "SALIR";     // SALIR
-    public static final String REVIVIR="REVIVIR";	//REVIVIR|nick
-    
-    
+    public static final String SALVAR = "SALVAR";   // SALVAR|nick  (bruja, fase NOCHE)
 
     // ---- Servidor -> Cliente ----
     public static final String BIENVENIDA = "BIENVENIDA"; // BIENVENIDA|nick|esAnfitrion(0/1)
-    public static final String SALACREADA= "SALACREADA";
+    public static final String SALACREADA = "SALACREADA";
     public static final String SALA = "SALA";             // SALA|nick1|nick2|...
     public static final String ENTRO = "ENTRO";           // ENTRO|nick
     public static final String SALIO = "SALIO";           // SALIO|nick
     public static final String ROL = "ROL";               // ROL|rol|companero1|...
-    public static final String FASE = "FASE";             // FASE|fase
+    public static final String FASE = "FASE";             // FASE|fase|segundos
     public static final String VIVOS = "VIVOS";           // VIVOS|nick1|nick2|...
     public static final String VOTO = "VOTO";             // VOTO|votante|elegido
     // CHAT|canal|autor|texto (el servidor reenvia con este formato)
-    public static final String MUERTO = "MUERTO";         // MUERTO|nick|causa|lobo(opcional)
+    public static final String MUERTO = "MUERTO";         // MUERTO|nick|causa|rol(opcional)
     public static final String SIN_MUERTE = "SIN_MUERTE"; // SIN_MUERTE|causa
     public static final String VISION = "VISION";         // VISION|nick|rol
     public static final String INFO = "INFO";             // INFO|texto
-    public static final String ERROR = "ERROR";           // ERROR|codigo|texto
+    public static final String ERROR = "ERROR";           // ERROR|codigo
     public static final String FIN = "FIN";               // FIN|ganador|nick=ROL|nick=ROL...
-    public static final String REVIVIO="REVIVIO";		  // REVIVIO|nick
-    public static final String BRUJA_SALVADO="BRUJA_REV"; //BRUJA_REV
-    public static final String BRUJA_MATADO="BRUJA_MAT"; //BRUJA_MAT
+    public static final String BRUJA_SALVADO = "BRUJA_SAL";
+    public static final String BRUJA_MATADO = "BRUJA_MAT";
 
     // ---- Valores ----
     public static final String ROL_LOBO = "LOBO";
     public static final String ROL_ALDEANO = "ALDEANO";
     public static final String ROL_VIDENTE = "VIDENTE";
-    public static final String ROL_BRUJA="BRUJA";
-    
-    
-    public static final List<String> ROLESREQ_MATAR=List.of(ROL_LOBO,ROL_BRUJA);
-    public static final List<String> ROLESREQ_REVIVIR=List.of(ROL_BRUJA);
-    public static final List<String> ROLESREQ_VER=List.of(ROL_VIDENTE);
+    public static final String ROL_BRUJA = "BRUJA";
 
-
-    
-    public static final String COMENZAR="COMENZAR";
+    public static final List<String> ROLESREQ_MATAR = List.of(ROL_LOBO, ROL_BRUJA);
+    public static final List<String> ROLESREQ_SALVAR = List.of(ROL_BRUJA);
+    public static final List<String> ROLESREQ_VER = List.of(ROL_VIDENTE);
 
     public static final String FASE_NOCHE = "NOCHE";
     public static final String FASE_DEBATE = "DEBATE";
@@ -86,16 +78,16 @@ public final class Protocolo {
 
     public static final String CANAL_TODOS = "TODOS";
     public static final String CANAL_LOBOS = "LOBOS";
+    public static final String CANAL_MUERTOS = "MUERTOS";
 
     public static final String CAUSA_NOCHE = "NOCHE";
     public static final String CAUSA_VOTO = "VOTO";
-    public static final String CAUSA_DESCONEXION="DESCONECTADO";
+    public static final String CAUSA_DESCONEXION = "DESCONECTADO";
 
     public static final String GANA_PUEBLO = "PUEBLO";
     public static final String GANAN_LOBOS = "LOBOS";
-    public static final String CANAL_MUERTOS = "MUERTOS";
 
-    // ---- Codigos de error (ERROR|codigo|texto) ----
+    // ---- Codigos de error (ERROR|codigo) ----
     public static final String ERR_NICK_INVALIDO = "NICK_INVALIDO";
     public static final String ERR_NICK_EN_USO = "NICK_EN_USO";
     public static final String ERR_SALA_LLENA = "SALA_LLENA";

@@ -7,7 +7,6 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
-import java.util.spi.AbstractResourceBundleProvider;
 
 import comun.Mensaje;
 import comun.Protocolo;
@@ -18,68 +17,62 @@ public class ClienteConexion implements Runnable {
 	private BufferedReader in;
 	private PrintWriter out;
 	private String ip;
-	public boolean conectado;
-	
-	public ClienteConexion(Listener c,String ip) {
-		interfaz=c;
-		this.ip=ip;
-		conectado=false;
+	public volatile boolean conectado;
+
+	public ClienteConexion(Listener c, String ip) {
+		interfaz = c;
+		this.ip = ip;
+		conectado = false;
 	}
-	public void conectar() throws IOException{
-		socket=new Socket(ip,Protocolo.PUERTO_POR_DEFECTO);
-		in=new BufferedReader(new InputStreamReader(socket.getInputStream(),StandardCharsets.UTF_8));
-		out=new PrintWriter(new OutputStreamWriter(socket.getOutputStream(),StandardCharsets.UTF_8),true);
-		conectado=true;
+
+	public void conectar() throws IOException {
+		socket = new Socket(ip, Protocolo.PUERTO_POR_DEFECTO);
+		in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+		out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
+		conectado = true;
 	}
+
 	public void cerrar(String motivo) {
 		synchronized (this) {
-			if(!conectado) {
+			if (!conectado) {
 				return;
 			}
-			conectado=false;
+			conectado = false;
 		}
 		try {
 			socket.close();
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
-		if (motivo!=null) {
+		if (motivo != null) {
 			interfaz.desconectar(motivo);
 		}
 	}
-	
+
 	@Override
 	public void run() {
-			String entrada;
-			try {
-			while ((entrada=in.readLine())!=null) {
-				Mensaje m=Mensaje.parsear(entrada);
-				if(m!=null) {
+		String entrada;
+		try {
+			while ((entrada = in.readLine()) != null) {
+				Mensaje m = Mensaje.parsear(entrada);
+				if (m != null) {
 					interfaz.gestionar(m);
 				}
-				
 			}
 			cerrar("El servidor cerró la conexión");
-			}catch (Exception e) {
-				if(conectado) {
-					cerrar("Error: "+e.getMessage());
-				}
-				
-				
+		} catch (Exception e) {
+			if (conectado) {
+				cerrar("Error: " + e.getMessage());
 			}
-				
-		
+		}
 	}
-	
+
 	public synchronized void enviar(Mensaje m) {
-		if(conectado) {
+		if (conectado) {
 			out.println(m.serializar());
-			if(out.checkError()) {
+			if (out.checkError()) {
 				cerrar("Error al enviar");
 			}
 		}
-			
-		
 	}
-
 }
