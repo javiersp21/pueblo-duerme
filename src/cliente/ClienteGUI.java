@@ -1290,6 +1290,15 @@ public class ClienteGUI implements IClienteUI {
 		});
 	}
 
+	@Override
+	public void cerrarInterfaz() {
+		SwingUtilities.invokeLater(() -> {
+			timerFase.stop();
+			frame.dispose();
+			System.exit(0);
+		});
+	}
+
 	// =========================================================================
 	// Auxiliares de sincronizacion y estado
 	// =========================================================================

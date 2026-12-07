@@ -19,6 +19,7 @@ public class Listener {
 	private volatile String fase = "";
 	private volatile String rol = "";
 	private volatile boolean terminado = false;
+	private volatile boolean conexionPerdida = false;
 	private volatile boolean unido = false;
 	private volatile boolean esperandoUnion = false;
 	private volatile boolean errorSalaEnUnion = false;
@@ -99,6 +100,10 @@ public class Listener {
 			}
 		} finally {
 			cerrar();
+			// si se ha perdido la conexion, desconectado() muestra el motivo y cierra
+			if (!conexionPerdida) {
+				ui.cerrarInterfaz();
+			}
 		}
 	}
 
@@ -328,8 +333,7 @@ public class Listener {
 		case SALVAR:
 			return actuar(Protocolo.SALVAR, Protocolo.FASE_NOCHE, Protocolo.ROLESREQ_SALVAR, a.getArgumento());
 		case SALIR:
-			terminado = true;
-			conexion.enviar(new Mensaje(Protocolo.SALIR));
+			terminado = true;   // el bucle termina y cerrar() envia SALIR
 			return null;
 		default:
 			return "Acción desconocida.";
@@ -589,6 +593,10 @@ public class Listener {
 
 	public void desconectar(String motivo) {
 		synchronized (lock) {
+			if (terminado) {
+				return;   // estamos saliendo nosotros: no es un error
+			}
+			conexionPerdida = true;
 			terminado = true;
 			lock.notifyAll();
 		}

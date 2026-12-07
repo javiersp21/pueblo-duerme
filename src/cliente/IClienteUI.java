@@ -51,4 +51,5 @@ public interface IClienteUI {
 	void mostrarError(String codigo, String texto);
 	void finPartida(String ganador, List<String> roles);
 	void desconectado(String motivo);
+	default void cerrarInterfaz() { }
 }
