@@ -134,6 +134,8 @@ public class Sala {
 		difundir(config.toMensaje(), null);
 	}
 
+	/** EMPEZAR. Solo el anfitrión, una vez, y con jugadores suficientes para la configuración. */
+	public synchronized void empezar(ConexionCliente c) {
 		if (c != anfitrion) {
 			c.enviarError(Protocolo.ERR_NO_ANFITRION);
 			return;
