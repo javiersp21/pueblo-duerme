@@ -41,6 +41,10 @@ public class GestorSalas {
 		return new Mensaje(Protocolo.SALAS, args);
 	}
 
+	public synchronized int numSalas() {
+		return salas.size();
+	}
+
 	/** Borra la sala si no queda nadie y la deja cerrada */
 	public synchronized void eliminarSiVacia(Sala sala) {
 		if (sala.cerrarSiVacia() && salas.remove(sala.getId()) != null) {

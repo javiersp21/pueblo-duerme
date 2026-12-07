@@ -25,7 +25,8 @@ public class Sala {
 
 	private final Map<String, ConexionCliente> jugadores = new LinkedHashMap<>();
 	private ConexionCliente anfitrion = null;
-	private boolean partidaEnCurso = false;   // TODO lo activará la partida
+	private boolean partidaEnCurso = false;
+	private Partida partida = null;
 	private boolean cerrada = false;
 
 	public Sala(String id, ConexionCliente creador, ConfigSala config) {
@@ -97,6 +98,9 @@ public class Sala {
 		if (nick == null || jugadores.remove(nick.toLowerCase()) == null) {
 			return;
 		}
+		if (partida != null) {
+			partida.desconexion(c);   // si estaba jugando, muere por desconexión
+		}
 		difundir(new Mensaje(Protocolo.SALIO, nick), c);
 		System.out.println("[Sala " + id + "] Sale " + nick + " (" + jugadores.size() + " jugadores)");
 
@@ -130,10 +134,64 @@ public class Sala {
 		difundir(config.toMensaje(), null);
 	}
 
+		if (c != anfitrion) {
+			c.enviarError(Protocolo.ERR_NO_ANFITRION);
+			return;
+		}
+		if (partidaEnCurso) {
+			c.enviarError(Protocolo.ERR_PARTIDA_EN_CURSO);
+			return;
+		}
+		if (jugadores.size() < config.minimoParaEmpezar()) {
+			c.enviarError(Protocolo.ERR_FALTAN_JUGADORES);
+			return;
+		}
+		partidaEnCurso = true;
+		partida = new Partida(this, new ArrayList<>(jugadores.values()), config);
+		System.out.println("[Sala " + id + "] Empieza la partida con " + jugadores.size() + " jugadores");
+		partida.comenzar();
+	}
+
+	/** Acciones de partida (VOTAR, MATAR, VER, SALVAR, PASAR): se las pasa a la partida, que las valida. */
+	public synchronized void accionPartida(ConexionCliente c, Mensaje m) {
+		if (partida == null) {
+			c.enviarError(Protocolo.ERR_FUERA_DE_FASE);   // la partida aún no ha empezado
+			return;
+		}
+		partida.encolar(c, m);
+	}
+
+	/** La llama la partida al terminar (con ganador o abortada): la sala vuelve a ser un lobby. */
+	public synchronized void partidaTerminada(Partida p) {
+		if (partida != p) {
+			return;
+		}
+		partida = null;
+		partidaEnCurso = false;
+		difundir(new Mensaje(Protocolo.SALA, nicks()), null);   // los clientes vuelven a ver el lobby
+		System.out.println("[Sala " + id + "] Partida terminada");
+	}
+
+	/** CHAT en la sala de espera: lo ven todos. */
+	public synchronized void chat(ConexionCliente c, String texto) {
+		String limpio = Protocolo.limpiarTexto(texto);
+		if (limpio.isEmpty()) {
+			return;
+		}
+		if (partida != null) {
+			partida.encolar(c, new Mensaje(Protocolo.CHAT, limpio));   // las reglas del chat en partida las aplica la Partida
+			return;
+		}
+		difundir(new Mensaje(Protocolo.CHAT, List.of(Protocolo.CANAL_TODOS, c.getNick(), limpio)), null);
+	}
+
 	/** Si no queda nadie, la marca como cerrada (nadie podrá entrar) y devuelve true. */
 	public synchronized boolean cerrarSiVacia() {
 		if (jugadores.isEmpty()) {
 			cerrada = true;
+			if (partida != null) {
+				partida.abortar();
+			}
 		}
 		return cerrada;
 	}

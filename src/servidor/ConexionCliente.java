@@ -25,13 +25,15 @@ public class ConexionCliente implements Runnable {
 	private Sala sala = null;  // sala a la que pertenece: creada  (sin unirse) o unida. Solo la toca el hilo lector
 	private final BufferedReader in;
 	private final PrintWriter out;
+	private final Servidor servidor;
 
 	private volatile String nick = null; // null hasta que se une a la sala
 	private boolean abierta = true;
 
-	public ConexionCliente(Socket socket, GestorSalas gestor) throws IOException {
+	public ConexionCliente(Socket socket, GestorSalas gestor, Servidor servidor) throws IOException {
 		this.socket = socket;
 		this.gestor = gestor;
+		this.servidor = servidor;
 		this.in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
 		this.out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
 	}
@@ -63,6 +65,7 @@ public class ConexionCliente implements Runnable {
 				gestor.eliminarSiVacia(s);
 			}
 			cerrar();
+			servidor.eliminarConexion(this);
 			System.out.println("[Servidor] Conexion cerrada" + (nick != null ? " (" + nick + ")" : ""));
 		}
 	}
@@ -80,23 +83,47 @@ public class ConexionCliente implements Runnable {
 			unirse(m);
 			return true;
 		case Protocolo.EDITARSALA:
-			if (nick == null) {
-				enviarError(Protocolo.ERR_NO_UNIDO);
-			} else {
+			if (estaUnido()) {
 				sala.editar(this, m.getArgs());
+			}
+			return true;
+		case Protocolo.EMPEZAR:
+			if (estaUnido()) {
+				sala.empezar(this);
+			}
+			return true;
+		case Protocolo.CHAT:
+			if (estaUnido()) {
+				// si el texto llevaba '|' llega partido en varios argumentos: se vuelve a unir (y limpiarTexto lo sustituye)
+				sala.chat(this, String.join(String.valueOf(Protocolo.SEPARADOR), m.getArgs()));
 			}
 			return true;
 		case Protocolo.SALIR:
 			return false;
+		case Protocolo.VOTAR:
+		case Protocolo.PASAR:
+		case Protocolo.MATAR:
+		case Protocolo.VER:
+		case Protocolo.SALVAR:
+			if (estaUnido()) {
+				sala.accionPartida(this, m);
+			}
+			return true;
 		default:
-			if (nick == null) {
-				enviarError(Protocolo.ERR_NO_UNIDO);
-			} else {
-				// TODO EMPEZAR, CHAT, VOTAR, MATAR, VER, SALVAR, etc.
+			if (estaUnido()) {
 				enviarError(Protocolo.ERR_COMANDO_DESCONOCIDO);
 			}
 			return true;
 		}
+	}
+
+	/** true si ya está en una sala; si no, le avisa con NO_UNIDO. */
+	private boolean estaUnido() {
+		if (nick == null) {
+			enviarError(Protocolo.ERR_NO_UNIDO);
+			return false;
+		}
+		return true;
 	}
 
 	/** CREARSALA|nombre|max|lobos|brujas|videntes -> SALACREADA|id, luego el cliente hace UNIRSE|id|nick */

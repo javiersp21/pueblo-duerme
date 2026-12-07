@@ -1,11 +1,7 @@
 package comun;
 
-import java.security.PublicKey;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
-
-import cliente.Listener;
 
 /**
  * Constantes del protocolo "El pueblo duerme". Cliente y servidor deben usar
@@ -40,6 +36,7 @@ public final class Protocolo {
     public static final String EMPEZAR = "EMPEZAR"; // EMPEZAR  (solo anfitrion)
     public static final String CHAT = "CHAT";       // CHAT|texto
     public static final String VOTAR = "VOTAR";     // VOTAR|nick   (fase VOTACION)
+    public static final String PASAR = "PASAR";     // PASAR        (fase VOTACION)
     public static final String MATAR = "MATAR";     // MATAR|nick   (lobos, fase NOCHE)
     public static final String VER = "VER";         // VER|nick     (vidente, fase NOCHE)
     public static final String SALIR = "SALIR";     // SALIR
@@ -56,14 +53,16 @@ public final class Protocolo {
     public static final String ROL = "ROL";               // ROL|rol|companero1|...
     public static final String FASE = "FASE";             // FASE|fase
     public static final String VIVOS = "VIVOS";           // VIVOS|nick1|nick2|...
+    public static final String VOTO = "VOTO";             // VOTO|votante|elegido
     // CHAT|canal|autor|texto (el servidor reenvia con este formato)
     public static final String MUERTO = "MUERTO";         // MUERTO|nick|causa|lobo(opcional)
+    public static final String SIN_MUERTE = "SIN_MUERTE"; // SIN_MUERTE|causa
     public static final String VISION = "VISION";         // VISION|nick|rol
     public static final String INFO = "INFO";             // INFO|texto
     public static final String ERROR = "ERROR";           // ERROR|codigo|texto
     public static final String FIN = "FIN";               // FIN|ganador|nick=ROL|nick=ROL...
     public static final String REVIVIO="REVIVIO";		  // REVIVIO|nick
-    public static final String BRUJA_REVIVIDO="BRUJA_REV"; //BRUJA_REV
+    public static final String BRUJA_SALVADO="BRUJA_REV"; //BRUJA_REV
     public static final String BRUJA_MATADO="BRUJA_MAT"; //BRUJA_MAT
 
     // ---- Valores ----
@@ -94,6 +93,7 @@ public final class Protocolo {
 
     public static final String GANA_PUEBLO = "PUEBLO";
     public static final String GANAN_LOBOS = "LOBOS";
+    public static final String CANAL_MUERTOS = "MUERTOS";
 
     // ---- Codigos de error (ERROR|codigo|texto) ----
     public static final String ERR_NICK_INVALIDO = "NICK_INVALIDO";
