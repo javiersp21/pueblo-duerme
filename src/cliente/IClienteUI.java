@@ -52,4 +52,5 @@ public interface IClienteUI {
 	void finPartida(String ganador, List<String> roles);
 	void desconectado(String motivo);
 	default void cerrarInterfaz() { }
+	default void salidaDeSala() { }
 }

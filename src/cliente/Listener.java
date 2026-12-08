@@ -49,53 +49,60 @@ public class Listener {
 			if (!conectar()) {
 				return;
 			}
-			while (!unido && !terminado) {
-				Boolean quiereCrear = ui.crearSala();
-				if (quiereCrear == null) {
-					return;
-				}
-				if (quiereCrear) {
-					int resCrear = crearSala();
-					if (resCrear < 0) {
+			while (!terminado) {
+				// menu: crear sala o unirse (se vuelve aqui al salir de una sala)
+				while (!unido && !terminado) {
+					Boolean quiereCrear = ui.crearSala();
+					if (quiereCrear == null) {
 						return;
 					}
-					if (resCrear == 0) {
-						continue;
-					}
-					if (unirse(false) < 0) {
-						return;
-					}
-				} else {
-					while (!unido && !terminado) {
-						List<String> salas = pedirListadoSalas();
-						if (salas == null) {
+					if (quiereCrear) {
+						int resCrear = crearSala();
+						if (resCrear < 0) {
 							return;
 						}
-						ui.mostrarSalas(salas);
-						String elegido = ui.pedirIdSala();
-						if (elegido == null) {
-							return;
-						}
-						if (IClienteUI.VOLVER.equals(elegido)) {
-							break;
-						}
-						if (elegido.trim().isEmpty()) {
+						if (resCrear == 0) {
 							continue;
 						}
-						idRecibido = elegido.trim();
-						int res = unirse(true);
-						if (res < 0) {
+						if (unirse(false) < 0) {
 							return;
+						}
+					} else {
+						while (!unido && !terminado) {
+							List<String> salas = pedirListadoSalas();
+							if (salas == null) {
+								return;
+							}
+							ui.mostrarSalas(salas);
+							String elegido = ui.pedirIdSala();
+							if (elegido == null) {
+								return;
+							}
+							if (IClienteUI.VOLVER.equals(elegido)) {
+								break;
+							}
+							if (elegido.trim().isEmpty()) {
+								continue;
+							}
+							idRecibido = elegido.trim();
+							int res = unirse(true);
+							if (res < 0) {
+								return;
+							}
 						}
 					}
 				}
-			}
 
-			Accion accion;
-			while (!terminado && (accion = ui.leerAccion()) != null) {
-				String error = procesar(accion);
-				if (error != null) {
-					ui.mostrarAviso(error);
+				// dentro de la sala
+				while (!terminado && unido) {
+					Accion accion = ui.leerAccion();
+					if (accion == null) {
+						return;
+					}
+					String error = procesar(accion);
+					if (error != null) {
+						ui.mostrarAviso(error);
+					}
 				}
 			}
 		} finally {
@@ -332,11 +339,28 @@ public class Listener {
 			return actuar(Protocolo.VER, Protocolo.FASE_NOCHE, Protocolo.ROLESREQ_VER, a.getArgumento());
 		case SALVAR:
 			return actuar(Protocolo.SALVAR, Protocolo.FASE_NOCHE, Protocolo.ROLESREQ_SALVAR, a.getArgumento());
+		case SALIR_SALA:
+			salirDeSala();
+			return null;
 		case SALIR:
 			terminado = true;   // el bucle termina y cerrar() envia SALIR
 			return null;
 		default:
 			return "Acción desconocida.";
+		}
+	}
+
+	/** Pide salir de la sala (sin cerrar la conexion) y espera la confirmacion del servidor. */
+	private void salirDeSala() {
+		conexion.enviar(new Mensaje(Protocolo.SALIR_SALA));
+		synchronized (lock) {
+			while (unido && !terminado) {
+				try {
+					lock.wait();
+				} catch (InterruptedException e) {
+					terminado = true;
+				}
+			}
 		}
 	}
 
@@ -456,6 +480,20 @@ public class Listener {
 				lock.notifyAll();
 			}
 			ui.mostrarBienvenida(nick, anfitrion);
+			break;
+		case Protocolo.SALIR_SALA:
+			reset();
+			nick = "";
+			anfitrion = false;
+			idSala = null;
+			ui.salidaDeSala();   // antes de despertar al hilo principal
+			synchronized (lock) {
+				sala.clear();
+				idRecibido = null;
+				errorSalaEnUnion = false;
+				unido = false;
+				lock.notifyAll();
+			}
 			break;
 		case Protocolo.SALACREADA:
 			synchronized (lock) {

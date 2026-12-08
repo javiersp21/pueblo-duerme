@@ -13,14 +13,17 @@ public class Jugador {
 	private boolean vivo = true;
 	private boolean usoMatar = false;    // bruja: ya ha usado su muerte
 	private boolean usoSalvar = false;   // bruja: ya ha usado su salvación
+	private final String nick;
+	private boolean fuera = false;
 
 	public Jugador(ConexionCliente conexion, Rol rol) {
 		this.conexion = conexion;
 		this.rol = rol;
+		this.nick = conexion.getNick();
 	}
 
 	public String getNick() {
-		return conexion.getNick();
+		return nick;
 	}
 
 	public Rol getRol() {
@@ -40,11 +43,15 @@ public class Jugador {
 	public boolean haUsadoSalvar() { return usoSalvar; }
 	public void usarSalvar() { usoSalvar = true; }
 
-	public void enviarError(String codigo) {
-		conexion.enviarError(codigo);
+	public synchronized void abandonar() {
+		fuera = true;
 	}
 
-	public void enviar(Mensaje m) {
-		conexion.enviar(m);
+	public synchronized void enviarError(String codigo) {
+		if (!fuera) conexion.enviarError(codigo);
+	}
+
+	public synchronized void enviar(Mensaje m) {
+		if (!fuera) conexion.enviar(m);
 	}
 }

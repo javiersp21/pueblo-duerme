@@ -94,6 +94,10 @@ public class Partida implements Runnable {
 	}
 
 	public void desconexion(ConexionCliente origen) {
+		Jugador j = porConexion.get(origen);   // el mapa no cambia tras el constructor
+		if (j != null) {
+			j.abandonar();   // ya no recibe nada de esta partida
+		}
 		encolarEvento(new Evento(Tipo.DESCONEXION, origen, null));
 	}
 

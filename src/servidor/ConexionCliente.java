@@ -109,6 +109,9 @@ public class ConexionCliente implements Runnable {
 				sala.accionPartida(this, m);
 			}
 			return true;
+		case Protocolo.SALIR_SALA:
+			salirDeSala();
+			return true;
 		default:
 			if (estaUnido()) {
 				enviarError(Protocolo.ERR_COMANDO_DESCONOCIDO);
@@ -188,5 +191,15 @@ public class ConexionCliente implements Runnable {
 		} catch (IOException e) {
 			// nada 
 		}
+	}
+	
+	private void salirDeSala() {
+		if (sala != null) {
+			sala.quitar(this);   // necesita el nick todavía puesto
+			gestor.eliminarSiVacia(sala);
+			sala = null;
+		}
+		nick = null;
+		enviar(new Mensaje(Protocolo.SALIR_SALA));
 	}
 }

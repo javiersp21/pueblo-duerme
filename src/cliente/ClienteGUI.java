@@ -673,7 +673,7 @@ public class ClienteGUI implements IClienteUI {
 
 		btnSalir = new ModernButton("Salir", ACCENT_RED, ACCENT_RED_HOVER);
 		btnSalir.setPreferredSize(new Dimension(84, 34));
-		btnSalir.addActionListener(e -> encolarAccion(new Accion(Accion.Tipo.SALIR)));
+		btnSalir.addActionListener(e -> encolarAccion(new Accion(Accion.Tipo.SALIR_SALA)));
 		botonesHeader.add(btnSalir);
 
 		header.add(botonesHeader, BorderLayout.EAST);
@@ -836,7 +836,7 @@ public class ClienteGUI implements IClienteUI {
 		case "/matar":   encolarAccion(new Accion(Accion.Tipo.MATAR, arg)); break;
 		case "/salvar":  encolarAccion(new Accion(Accion.Tipo.SALVAR, arg)); break;
 		case "/ver":     encolarAccion(new Accion(Accion.Tipo.VER, arg)); break;
-		case "/salir":   encolarAccion(new Accion(Accion.Tipo.SALIR)); break;
+		case "/salir":   encolarAccion(new Accion(Accion.Tipo.SALIR_SALA)); break;
 		default:
 			agregarLog("[Sistema] ", TEXT_MUTED, true, "Comando desconocido. Usa los botones o /empezar, /editar, /votar, /pasar, /matar, /salvar, /ver, /salir.", TEXT_MUTED);
 		}
@@ -1287,6 +1287,42 @@ public class ClienteGUI implements IClienteUI {
 				frame.dispose();
 			}
 			System.exit(0);
+		});
+	}
+
+	@Override
+	public void salidaDeSala() {
+		SwingUtilities.invokeLater(() -> {
+			synchronized (inputLock) {
+				colaAcciones.clear();
+			}
+			timerFase.stop();
+			lblTemporizador.setVisible(false);
+			enJuego = false;
+			soyAnfitrion = false;
+			miNick = "";
+			faseActual = "";
+			miRol = "";
+			estoyVivo = true;
+			yaVotoDia = false;
+			yaActuoNoche = false;
+			brujaUsoMatar = false;
+			brujaUsoSalvar = false;
+			jugadoresSala.clear();
+			jugadoresVivos.clear();
+			companerosLobo.clear();
+			rolesConocidos.clear();
+			txtLog.setText("");
+			txtChat.setText("");
+			lblTituloSala.setText("Sala");
+			lblConfigResumen.setText("<html><span style='color:#94A3B8'>Reglas cargando...</span></html>");
+			lblBadgeAnfitrion.setVisible(false);
+			lblErrorNick.setText(" ");
+			lblErrorSalas.setText(" ");
+			refrescarListaJugadores();
+			actualizarBadgeFase();
+			actualizarBadgeRol();
+			actualizarControlesJuego();
 		});
 	}
 

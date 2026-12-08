@@ -40,6 +40,7 @@ public final class Protocolo {
     public static final String MATAR = "MATAR";     // MATAR|nick   (lobos/bruja, fase NOCHE)
     public static final String VER = "VER";         // VER|nick     (vidente, fase NOCHE)
     public static final String SALIR = "SALIR";     // SALIR
+    public static final String SALIR_SALA = "SALIR_SALA";
     public static final String SALVAR = "SALVAR";   // SALVAR|nick  (bruja, fase NOCHE)
 
     // ---- Servidor -> Cliente ----
