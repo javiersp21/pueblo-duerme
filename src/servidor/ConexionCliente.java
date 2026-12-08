@@ -13,16 +13,12 @@ import comun.Protocolo;
 
 /**
  * Atiende a un cliente: un hilo lee sus mensajes y los manda al gestor de salas o a su sala.
- * Es como el ClienteConexion de Javi pero en el lado del servidor
- *
- * Regla importante: enviar() nunca modifica la sala. Si falla, solo cierra el
- * socket. El "sala.quitar" lo hace el hilo que lee en el finally de run(), para no modificar mientras un hilo puede estar leyendo
  */
 public class ConexionCliente implements Runnable {
 
 	private final Socket socket;
 	private final GestorSalas gestor;
-	private Sala sala = null;  // sala a la que pertenece: creada  (sin unirse) o unida. Solo la toca el hilo lector
+	private Sala sala = null;
 	private final BufferedReader in;
 	private final PrintWriter out;
 	private final Servidor servidor;
@@ -120,7 +116,6 @@ public class ConexionCliente implements Runnable {
 		}
 	}
 
-	/** true si ya está en una sala; si no, le avisa con NO_UNIDO. */
 	private boolean estaUnido() {
 		if (nick == null) {
 			enviarError(Protocolo.ERR_NO_UNIDO);
@@ -195,7 +190,7 @@ public class ConexionCliente implements Runnable {
 	
 	private void salirDeSala() {
 		if (sala != null) {
-			sala.quitar(this);   // necesita el nick todavía puesto
+			sala.quitar(this);
 			gestor.eliminarSiVacia(sala);
 			sala = null;
 		}

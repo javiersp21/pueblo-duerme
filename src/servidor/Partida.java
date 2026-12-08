@@ -17,7 +17,7 @@ import comun.Protocolo;
  * Una partida en marcha. Tiene un hilo propio que recorre el bucle del guion:
  * noche -> amanecer (eventos de la noche) -> debate -> votación -> (comprobar victoria) -> noche...
  *
- * Concurrencia: los hilos de los clientes NUNCA tocan el estado de la partida,
+ * Concurrencia: los hilos de los clientes nunca tocan el estado de la partida,
  * solo meten eventos en una cola sincronizada (encolar / desconexion / abortar). Todo el
  * estado lo lee y modifica únicamente el hilo de la partida, así que los mapas y listas
  * de juego no necesitan synchronized.
@@ -280,7 +280,7 @@ public class Partida implements Runnable {
 
 	// ---- Fin ----
 
-	/** Guion fase 4. Se llama tras cada muerte. */
+	/**Se llama tras cada muerte. */
 	private void comprobarVictoria() {
 		int lobos = 0;
 		int resto = 0;
@@ -486,7 +486,6 @@ public class Partida implements Runnable {
 		yaActuaron.add(j);
 	}
 
-	/** Comprobaciones comunes de MATAR/VER/SALVAR: de noche, vivo, con el rol adecuado y sin haber actuado ya. */
 	private boolean comprobarAccionNocturna(Jugador j, List<String> rolesPermitidos) {
 		if (!Protocolo.FASE_NOCHE.equals(fase)) {
 			j.enviarError(Protocolo.ERR_FUERA_DE_FASE);
@@ -499,7 +498,7 @@ public class Partida implements Runnable {
 		return true;
 	}
 
-	/** VOTAR|nick o PASAR (voto "no matar a nadie"). Uno por jugador y votación. Es secreto salvo que la sala tenga votoPublico. */
+	/** VOTAR|nick o PASAR. Uno por jugador y votación. Es secreto salvo que la sala tenga votoPublico. */
 	private void votar(Jugador j, String objetivo, boolean pasar) {
 		if (!Protocolo.FASE_VOTACION.equals(fase)) {
 			j.enviarError(Protocolo.ERR_FUERA_DE_FASE);

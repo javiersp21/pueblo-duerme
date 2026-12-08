@@ -45,7 +45,6 @@ public class GestorSalas {
 		return salas.size();
 	}
 
-	/** Borra la sala si no queda nadie y la deja cerrada */
 	public synchronized void eliminarSiVacia(Sala sala) {
 		if (sala.cerrarSiVacia() && salas.remove(sala.getId()) != null) {
 			System.out.println("[Gestor] Sala " + sala.getId() + " eliminada");

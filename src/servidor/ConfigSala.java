@@ -92,7 +92,6 @@ public final class ConfigSala {
 		}
 	}
 
-	/** Segundos de una fase, solo si vienen indicados */
 	private static int parsearDuracion(String texto) {
 		int segundos = Integer.parseInt(texto.trim());
 		if (segundos < MIN_SEGUNDOS_FASE || segundos > MAX_SEGUNDOS_FASE) {

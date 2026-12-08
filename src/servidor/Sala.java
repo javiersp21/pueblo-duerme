@@ -39,7 +39,6 @@ public class Sala {
 		return id;
 	}
 
-	/** Visible = ya tiene anfitrión y no está cerrada. */
 	public synchronized boolean esVisible() {
 		return !cerrada && anfitrion != null;
 	}
@@ -53,7 +52,7 @@ public class Sala {
 	/** Se intenta unir al cliente, devuelve true si ha entrado. */
 	public synchronized boolean unir(ConexionCliente c, String nick) {
 		if (cerrada || (anfitrion == null && c != creador)) {
-			c.enviarError(Protocolo.ERR_SALA_NO_EXISTE);   // aún no está lista o ya se cerró
+			c.enviarError(Protocolo.ERR_SALA_NO_EXISTE);
 			return false;
 		}
 		if (c.getNick() != null) {

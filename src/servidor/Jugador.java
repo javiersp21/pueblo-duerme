@@ -2,10 +2,6 @@ package servidor;
 
 import comun.Mensaje;
 
-/**
- * Un jugador dentro de una partida: su conexión, su rol y si sigue vivo.
- * Es el modelo del juego; ConexionCliente es solo el canal de red.
- */
 public class Jugador {
 
 	private final ConexionCliente conexion;
