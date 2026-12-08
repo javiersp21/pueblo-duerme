@@ -409,7 +409,7 @@ public class Listener {
 		if (comando.equals(Protocolo.MATAR) && esCompanero) {
 			return objetivoReal + " es tu compañero.";
 		}
-		if (rol.equals(Protocolo.ROL_BRUJA) && brujaActuoNoche) {
+		if (faseReq.equals(Protocolo.FASE_NOCHE) && rol.equals(Protocolo.ROL_BRUJA) && brujaActuoNoche) {
 			return "Solo puedes realizar una acción por noche.";
 		}
 		if (comando.equals(Protocolo.MATAR) && rol.equals(Protocolo.ROL_BRUJA) && brujaMatado) {

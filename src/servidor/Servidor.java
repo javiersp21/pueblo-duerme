@@ -10,6 +10,11 @@ import java.util.Scanner;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
+import java.util.Collections;
 
 import comun.Protocolo;
 
@@ -58,6 +63,24 @@ public class Servidor implements Runnable {
 	public void abrir() throws IOException {
 		servidor = new ServerSocket(puerto);
 		System.out.println("[Servidor] Escuchando en el puerto " + puerto + " (escribe \"salir\" para pararlo)");
+		System.out.println("[Servidor] IP para los clientes: " + direccionesLocales());
+	}
+
+	private static String direccionesLocales() {
+		List<String> ips = new ArrayList<>();
+		try {
+			for (NetworkInterface red : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+				if (!red.isUp() || red.isLoopback()) continue;
+				for (InetAddress dir : Collections.list(red.getInetAddresses())) {
+					if (dir instanceof Inet4Address) {
+						ips.add(dir.getHostAddress() );
+					}
+				}
+			}
+		} catch (SocketException e) {
+			return "no se pudo obtener";
+		}
+		return ips.isEmpty() ? "127.0.0.1 (sin red)" : String.join(", ", ips);
 	}
 
 	@Override
