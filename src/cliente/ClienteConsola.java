@@ -26,7 +26,6 @@ public class ClienteConsola implements IClienteUI {
 
 	private final Scanner scanner = new Scanner(System.in);
 
-	// ---------- Entrada ----------
 
 	@Override
 	public String pedirServidor() {
@@ -85,7 +84,6 @@ public class ClienteConsola implements IClienteUI {
 		System.out.println("Cualquier otro texto se envía como chat.");
 	}
 
-	// ---------- Salida ----------
 
 	@Override
 	public void mostrarAviso(String texto) {
@@ -219,7 +217,7 @@ public class ClienteConsola implements IClienteUI {
 	@Override
 	public void desconectado(String motivo) {
 		System.out.println("*** " + motivo);
-		System.exit(0);      // el hilo principal puede estar bloqueado en el teclado
+		System.exit(0);     
 	}
 
 	@Override

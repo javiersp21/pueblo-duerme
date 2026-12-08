@@ -50,7 +50,6 @@ public class Listener {
 				return;
 			}
 			while (!terminado) {
-				// menu: crear sala o unirse (se vuelve aqui al salir de una sala)
 				while (!unido && !terminado) {
 					Boolean quiereCrear = ui.crearSala();
 					if (quiereCrear == null) {
@@ -107,7 +106,6 @@ public class Listener {
 			}
 		} finally {
 			cerrar();
-			// si se ha perdido la conexion, desconectado() muestra el motivo y cierra
 			if (!conexionPerdida) {
 				ui.cerrarInterfaz();
 			}
@@ -186,7 +184,6 @@ public class Listener {
 		return args;
 	}
 
-	/** @return 1 si se creo, 0 si el usuario vuelve atras, -1 si cancela/EOF. */
 	public int crearSala() {
 		while (!terminado) {
 			List<String> args = pedirConfigSala();
@@ -250,10 +247,7 @@ public class Listener {
 		}
 	}
 
-	/**
-	 * Intenta unirse a idRecibido.
-	 * @return 1 si se unio, 0 si vuelve o fallo por error de sala (pedir otra sala), -1 si cancelado o desconectado.
-	 */
+	
 	private int unirse(boolean puedeVolver) {
 		while (!terminado) {
 			synchronized (lock) {
@@ -343,14 +337,14 @@ public class Listener {
 			salirDeSala();
 			return null;
 		case SALIR:
-			terminado = true;   // el bucle termina y cerrar() envia SALIR
+			terminado = true;   
 			return null;
 		default:
 			return "Acción desconocida.";
 		}
 	}
 
-	/** Pide salir de la sala (sin cerrar la conexion) y espera la confirmacion del servidor. */
+	
 	private void salirDeSala() {
 		conexion.enviar(new Mensaje(Protocolo.SALIR_SALA));
 		synchronized (lock) {
@@ -409,12 +403,7 @@ public class Listener {
 		if (comando.equals(Protocolo.MATAR) && esCompanero) {
 			return objetivoReal + " es tu compañero.";
 		}
-<<<<<<< Updated upstream
 		if (faseReq.equals(Protocolo.FASE_NOCHE) && rol.equals(Protocolo.ROL_BRUJA) && brujaActuoNoche) {
-=======
-		if (rol.equals(Protocolo.ROL_BRUJA) && brujaActuoNoche
-		        && (comando.equals(Protocolo.MATAR) || comando.equals(Protocolo.SALVAR))) {
->>>>>>> Stashed changes
 			return "Solo puedes realizar una acción por noche.";
 		}
 		if (comando.equals(Protocolo.MATAR) && rol.equals(Protocolo.ROL_BRUJA) && brujaMatado) {
@@ -637,7 +626,7 @@ public class Listener {
 	public void desconectar(String motivo) {
 		synchronized (lock) {
 			if (terminado) {
-				return;   // estamos saliendo nosotros: no es un error
+				return;   
 			}
 			conexionPerdida = true;
 			terminado = true;

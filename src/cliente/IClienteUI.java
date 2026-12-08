@@ -2,22 +2,13 @@ package cliente;
 
 import java.util.List;
 
-/**
- * Contrato de la interfaz: solo muestra lo que le manda el nucleo (Listener)
- * y devuelve lo que hace el usuario. No contiene logica de juego.
- * Los metodos mostrar... / jugador... / cambioFase / finPartida / desconectado
- * se invocan desde el hilo lector de la conexion.
- */
+
 public interface IClienteUI {
 
-	/** Valor especial devuelto por metodos de entrada para volver al paso anterior. */
 	String VOLVER = "__VOLVER__";
-	/** Valor especial devuelto por peticiones numericas para volver al paso anterior. */
 	int VOLVER_NUM = Integer.MIN_VALUE + 1;
 
-	// ---- Entrada: bloquean hasta que el usuario responde; null = el usuario cerro la entrada ----
 	String pedirServidor();
-	/** @return Boolean.TRUE = crear sala, Boolean.FALSE = unirse a sala, null = cancelar/salir. */
 	Boolean crearSala();
 	void mostrarSalas(List<String> salas);
 	String pedirIdSala();
@@ -28,10 +19,8 @@ public interface IClienteUI {
 	int pedirNumeroVidentes(int max);
 	List<String> pedirOpcionesAvanzadas();
 	String pedirNick(boolean puedeVolver);
-	/** Devuelve la siguiente accion del usuario. Lo que solo afecta a la interfaz (ayuda, comandos erroneos) lo resuelve ella misma. */
 	Accion leerAccion();
 
-	// ---- Salida ----
 	void mostrarAviso(String texto);
 	void sinMuerte(String causa);
 	void mostrarBienvenida(String nick, boolean anfitrion);
